@@ -7,17 +7,6 @@ backend/    FastAPI server: puzzle generation, checking, hints, solutions
 frontend/   React app: the game board and controls
 ```
 
-## Run with Docker
-
-From the project root, build and start both services:
-
-```bash
-docker compose up --build
-```
-
-Open http://localhost:8080. The frontend container serves the built app and
-forwards API requests to the backend container. To stop the services, press
-Ctrl+C, then run `docker compose down`.
 
 ## Run the backend
 
