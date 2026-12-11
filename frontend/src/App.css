@@ -1,0 +1,113 @@
+:root {
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #cbd2e0;
+  --thick: #334155;
+  --accent: #3b5bdb;
+  --given: #111827;
+  --user: #3b5bdb;
+  --related: #e8edfb;
+  --selected: #bac8ff;
+  --same: #d0dbff;
+  --error-bg: #ffe3e3;
+  --error: #e03131;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+h1 { margin: 0 0 16px; letter-spacing: 1px; }
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.stats { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+select, button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  border: 3px solid var(--thick);
+  border-radius: 6px;
+  background: var(--panel);
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+  overflow: hidden;
+}
+
+.board.solved { border-color: #2f9e44; }
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 5vw, 26px);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.cell:nth-child(9n) { border-right: none; }
+.cell:nth-child(n + 73) { border-bottom: none; }
+.cell.border-right { border-right: 2px solid var(--thick); }
+.cell.border-bottom { border-bottom: 2px solid var(--thick); }
+
+.cell.given { color: var(--given); font-weight: 600; }
+.cell.user { color: var(--user); }
+.cell.related { background: var(--related); }
+.cell.same { background: var(--same); }
+.cell.selected { background: var(--selected); }
+.cell.error { color: var(--error); background: var(--error-bg); }
+
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.numpad button { padding: 10px 0; font-size: 18px; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.message { min-height: 1.5em; font-weight: 600; }
+.help { color: var(--muted); font-size: 13px; }
