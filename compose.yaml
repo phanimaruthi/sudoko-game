@@ -1,0 +1,11 @@
+services:
+  backend:
+    build: ./backend        # path to the folder containing the backend Dockerfile
+    # no ports: needed, see above
+
+  frontend:
+    build: ./frontend         # path to the frontend folder
+    ports:
+      - "8080:80"       # HOST:CONTAINER (we've used 8080 for the host)
+    depends_on:
+      - backend             # which service must start first?
