@@ -1,0 +1,31 @@
+apiVersion: apps/v1                  # was: v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:                                # was indented under metadata
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:                          # was inside matchLabels
+    metadata:
+      labels:
+        app: frontend                # was beside "labels", not under it
+    spec:                            # was beside "labels", not beside "metadata"
+      containers:
+        - name: frontend
+          image: maruthi127/sudoku-frontend:v1
+          ports:
+            - containerPort: 80      # was: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:                                # was indented under metadata
+  type: LoadBalancer                 # was missing
+  selector:
+    app: frontend
+  ports:                             # was inside selector
+    - port: 80
+      targetPort: 80
