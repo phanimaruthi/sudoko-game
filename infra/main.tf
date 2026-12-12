@@ -65,6 +65,23 @@ module "eks" {
   endpoint_public_access                   = true
   enable_cluster_creator_admin_permissions = true
 
+  # Let the GitHub Actions role use kubectl, but only in the "default" namespace
+  # and only with the "Edit" level (create/update Deployments and Services).
+  access_entries = {
+    github_actions = {
+      principal_arn = aws_iam_role.github_actions.arn
+      policy_associations = {
+        edit = {
+          policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"
+          access_scope = {
+            type       = "namespace"
+            namespaces = ["default"]
+          }
+        }
+      }
+    }
+  }
+
   # Cost savers for practice: no KMS key, no CloudWatch log group
   create_kms_key              = false
   encryption_config           = null # null (not {}) is what switches off secret encryption in this module

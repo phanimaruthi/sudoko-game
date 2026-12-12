@@ -1,0 +1,49 @@
+name: Deploy
+
+on:
+  workflow_dispatch:           # a manual "Run workflow" button, for the first runs
+  # later: push to main
+
+permissions:
+  id-token: write              # lets the job ask GitHub for an identity token (needed for OIDC)
+  contents: read
+
+env:
+  AWS_REGION: eu-west-1
+  CLUSTER: sudoku
+  IMAGE_TAG: ${{ github.sha }}        # every build is tagged with its commit
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- build and push the images ---
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: |
+          docker build -t maruthi127/sudoku-backend:$IMAGE_TAG  ./backend
+          docker push maruthi127/sudoku-backend:$IMAGE_TAG
+          docker build -t maruthi127/sudoku-frontend:$IMAGE_TAG ./frontend
+          docker push maruthi127/sudoku-frontend:$IMAGE_TAG
+
+      # --- log in to AWS with no keys ---
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # --- deploy ---
+      - run: aws eks update-kubeconfig --name $CLUSTER --region $AWS_REGION
+      - run: |
+          sed -i "s|sudoku-backend:v1|sudoku-backend:$IMAGE_TAG|"   k8s/backend.yaml
+          sed -i "s|sudoku-frontend:v1|sudoku-frontend:$IMAGE_TAG|" k8s/frontend.yaml
+          kubectl apply -f k8s/
+      - run: kubectl rollout status deployment/backend  --timeout=180s
+      - run: kubectl rollout status deployment/frontend --timeout=180s
+      - name: Show the app URL
+        run: kubectl get svc frontend -o jsonpath='http://{.status.loadBalancer.ingress[0].hostname}{"\n"}'
+      
