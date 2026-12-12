@@ -22,6 +22,18 @@ variable "github_repo" {
   default     = "phanimaruthi/sudoko-game"
 }
 
+variable "github_owner_id" {
+  description = "Numeric ID of the GitHub account that owns the repo (GitHub puts it in the OIDC subject)"
+  type        = string
+  default     = "169228284"
+}
+
+variable "github_repo_id" {
+  description = "Numeric ID of the GitHub repo (GitHub puts it in the OIDC subject)"
+  type        = string
+  default     = "1492310676"
+}
+
 variable "node_instance_type" {
   description = "EC2 size of the worker node. t3.small allows 11 pods per node; t2/t3.micro only 4, which the EKS system pods already use up."
   type        = string

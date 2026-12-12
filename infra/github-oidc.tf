@@ -9,6 +9,15 @@
 #      the access entry in main.tf.
 # ---------------------------------------------------------------------------
 
+# GitHub now puts the numeric owner and repo IDs into the token's "sub" claim, e.g.
+#   repo:phanimaruthi@169228284/sudoko-game@1492310676:ref:refs/heads/main
+# The IDs never change, so a deleted-and-recreated repo with the same name can't take over this role.
+locals {
+  github_owner = split("/", var.github_repo)[0]
+  github_name  = split("/", var.github_repo)[1]
+  github_sub   = "repo:${local.github_owner}@${var.github_owner_id}/${local.github_name}@${var.github_repo_id}:ref:refs/heads/main"
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
@@ -34,7 +43,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = [local.github_sub]
     }
   }
 }
